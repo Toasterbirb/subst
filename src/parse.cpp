@@ -31,8 +31,34 @@ namespace subst
 		return tokens;
 	}
 
+	TEST_CASE("tokenize_string")
+	{
+		CHECK(tokenize_string("hello;world;1;2", ';') == std::vector<std::string>{"hello", "world", "1", "2"});
+		CHECK(tokenize_string("hello;world;1;2  ", ';') == std::vector<std::string>{"hello", "world", "1", "2  "});
+		CHECK(tokenize_string("hello;world;1 ; 2  ", ';') == std::vector<std::string>{"hello", "world", "1 ", " 2  "});
+		CHECK(tokenize_string("hello;world ; 1;2", ';') == std::vector<std::string>{"hello", "world ", " 1", "2"});
+	}
+
 	i32 try_str_to_num(const std::string& str, const i32 base)
 	{
+		// spit out an error if base 10 value was requested, but a hex value was given
+		// (or something else)
+		if (base == 10)
+		{
+			for (char c : str)
+			{
+				// ignore whitespace
+				if (c == ' ')
+					continue;
+
+				if (c < '0' || c > '9')
+				{
+					std::cout << "expected a base 10 decimal value, got this: " << str << '\n';
+					exit(1);
+				}
+			}
+		}
+
 		try
 		{
 			return std::stoi(str, 0, base);
@@ -42,6 +68,15 @@ namespace subst
 			std::cout << "invalid number: " << str << '\n';
 			exit(1);
 		}
+	}
+
+	TEST_CASE("try_str_to_num")
+	{
+		CHECK(try_str_to_num("0x4", 16) == 4);
+		CHECK(try_str_to_num("0x32", 16) == 50);
+		CHECK(try_str_to_num("4", 10) == 4);
+		CHECK(try_str_to_num("32", 10) == 32);
+		CHECK(try_str_to_num("00a", 16) == 0xa);
 	}
 
 	std::vector<std::string> read_file(const std::string& file_path)
@@ -316,6 +351,7 @@ namespace subst
 		}
 
 		subst_cmd cmd;
+		assert(subst_cmd::str_to_mode.contains(tokens[0]));
 		cmd.mode = subst_cmd::str_to_mode.at(tokens[0]);
 
 		switch (cmd.mode)
@@ -361,6 +397,12 @@ namespace subst
 				{
 					cmd.location = try_str_to_num(tokens[1], 16);
 					cmd.count = try_str_to_num(tokens[2], 10);
+
+					if (cmd.count == 0)
+					{
+						std::cout << "unnecessary NOP replacement (the count is zero): " << original_line << '\n';
+						exit(1);
+					}
 				}
 				else
 				{

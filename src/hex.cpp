@@ -2,6 +2,7 @@
 #include "Hex.hpp"
 
 #include <capstone/capstone.h>
+#include <cassert>
 #include <cstdlib>
 #include <doctest/doctest.h>
 #include <iomanip>
@@ -46,6 +47,7 @@ namespace subst
 
 	TEST_CASE("hex_str_to_bytes")
 	{
+		CHECK(hex_str_to_bytes("") == std::vector<u8>{});
 		CHECK(hex_str_to_bytes("0") == std::vector<u8>{ 0x0 });
 		CHECK(hex_str_to_bytes("1") == std::vector<u8>{ 0x1 });
 		CHECK(hex_str_to_bytes("7f45") == std::vector<u8>{ 0x7f, 0x45 });
