@@ -108,26 +108,28 @@ namespace subst
 		{
 			const std::string original_line = line;
 
-			// Remove all whitespace
+			// remove all whitespace
 			std::erase(line, ' ');
 
-			// Remove all tab indentation
+			// remove all tab indentation
 			std::erase(line, '\t');
 
-			// Remove comments
-			const static std::regex comment_pattern("#.*");
-			line = std::regex_replace(line, comment_pattern, "");
+			// remove comments by finding the first '#' character in the line and
+			// removing everything after that
+			const auto first_comment_symbol = std::find(line.begin(), line.end(), '#');
+			if (first_comment_symbol != line.end())
+				line.erase(first_comment_symbol, line.end());
 
-			// Ignore empty lines
+			// ignore empty lines
 			if (line.empty())
 				continue;
 
-			// Remove all instances of "0x" from the line, since the location
+			// remove all instances of "0x" from the line, since the location
 			// might be written in the following format 0x00112 etc. which doesn't work with std::stoi
 			const static std::regex zero_x_pattern("0x");
 			line = std::regex_replace(line, zero_x_pattern, "");
 
-			// Split the line into tokens
+			// split the line into tokens
 			constexpr char split_char = ';';
 			const std::vector<std::string> tokens = tokenize_string(line, split_char);
 
@@ -135,10 +137,10 @@ namespace subst
 			if (tokens.size() <= 1)
 			{
 				std::cout << "invalid line: " << original_line << '\n';
-				return {}; // Return an empty vector so that nothing will be done to the binary
+				return {}; // return an empty vector so that nothing will be done to the binary
 			}
 
-			// Parse the tokens
+			// parse the tokens
 			commands.emplace_back(parse_subst_tokens(tokens, original_line));
 		}
 
