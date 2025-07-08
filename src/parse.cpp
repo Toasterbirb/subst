@@ -15,6 +15,8 @@ namespace subst
 
 	std::vector<std::string> tokenize_string(const std::string& line, const char separator);
 
+	__attribute__((warn_unused_result))
+	i32 try_str_to_num(const std::string& str, const i32 base);
 
 	std::vector<std::string> tokenize_string(const std::string& line, const char separator)
 	{
@@ -27,6 +29,19 @@ namespace subst
 			tokens.push_back(token);
 
 		return tokens;
+	}
+
+	i32 try_str_to_num(const std::string& str, const i32 base)
+	{
+		try
+		{
+			return std::stoi(str, 0, base);
+		}
+		catch (const std::exception& what)
+		{
+			std::cout << "invalid number: " << str << '\n';
+			exit(1);
+		}
 	}
 
 	std::vector<std::string> read_file(const std::string& file_path)
@@ -328,7 +343,7 @@ namespace subst
 					exit(1);
 				}
 
-				cmd.location = std::stoi(tokens[1], 0, 16);
+				cmd.location = try_str_to_num(tokens[1], 16);
 				cmd.replacement_bytes = hex_str_to_bytes(tokens[2]);
 
 				break;
@@ -344,8 +359,8 @@ namespace subst
 				// nop ; location ; amount_of_bytes_to_replace
 				else if (tokens.size() == 3)
 				{
-					cmd.location = std::stoi(tokens[1], 0, 16);
-					cmd.count = std::stoi(tokens[2]);
+					cmd.location = try_str_to_num(tokens[1], 16);
+					cmd.count = try_str_to_num(tokens[2], 10);
 				}
 				else
 				{
@@ -365,12 +380,12 @@ namespace subst
 				}
 
 				// by default: nopi ; location
-				cmd.location = std::stoi(tokens[1], 0, 16);
+				cmd.location = try_str_to_num(tokens[1], 16);
 				cmd.count = 1;
 
 				// if 3 tokens: nopi ; location ; amount_of_bytes_to_nop
 				if (tokens.size() == 3)
-					cmd.count = std::stoi(tokens[2]);
+					cmd.count = try_str_to_num(tokens[2], 10);
 
 				break;
 			}
@@ -384,7 +399,7 @@ namespace subst
 					exit(1);
 				}
 
-				cmd.location = std::stoi(tokens[1], 0, 16);
+				cmd.location = try_str_to_num(tokens[1], 16);
 
 				break;
 			}
@@ -398,8 +413,8 @@ namespace subst
 					exit(1);
 				}
 
-				cmd.location = std::stoi(tokens[1], 0, 16);
-				cmd.destination = std::stoi(tokens[2], 0, 16);
+				cmd.location = try_str_to_num(tokens[1], 16);
+				cmd.destination = try_str_to_num(tokens[2], 16);
 
 				break;
 			}
