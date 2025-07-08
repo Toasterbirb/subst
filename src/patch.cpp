@@ -274,6 +274,13 @@ namespace subst
 					{
 						std::cout << "creating a short jump 0x" << std::hex << cmd.location  << " -> 0x" << cmd.destination << std::dec << " (" << std::dec << distance << " bytes)\n";
 
+						// check if we are within the bounds of the program
+						if (cmd.location + 1 >= bytes.size())
+						{
+							std::cout << "error: jump location is outside the bounds of the binary\n" ;
+							exit(1);
+						}
+
 						// Do a short jump
 						bytes[cmd.location] = 0xeb;
 						bytes[cmd.location + 1] = distance - 2;
@@ -281,6 +288,13 @@ namespace subst
 					else
 					{
 						std::cout << "creating a near jump 0x" << std::hex << cmd.location  << " -> 0x" << cmd.destination << std::dec << " (" << std::dec << distance << " bytes)\n";
+
+						// check if we are within the bounds of the program
+						if (cmd.location + 4 >= bytes.size())
+						{
+							std::cout << "error: jump location is outside the bounds of the binary\n" ;
+							exit(1);
+						}
 
 						// Do a near jump
 						bytes[cmd.location] = 0xe9;
