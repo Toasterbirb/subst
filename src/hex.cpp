@@ -62,6 +62,9 @@ namespace subst
 
 	std::string byte_str(const std::vector<u8>& bytes)
 	{
+		if (bytes.empty())
+			return "";
+
 		std::string str;
 		constexpr size_t size_per_byte = 4;
 		str.resize(bytes.size() * size_per_byte - 1);

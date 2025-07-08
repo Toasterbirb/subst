@@ -75,6 +75,12 @@ namespace subst
 					{
 						assert(cmd.bytes.has_value());
 
+						if (cmd.bytes.value().empty())
+						{
+							std::cout << "error: an empty byte string was given\n";
+							exit(1);
+						}
+
 						std::cout << "replacing all instances of " << byte_str(cmd.bytes.value()) << " with NOPs\n";
 
 						// Find all locations where the byte array appears at
