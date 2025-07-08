@@ -297,7 +297,7 @@ namespace subst
 		if (!subst_cmd::str_to_mode.contains(tokens[0]))
 		{
 			std::cout << "syntax error at line [" << original_line << "]\n";
-			abort();
+			exit(1);
 		}
 
 		subst_cmd cmd;
