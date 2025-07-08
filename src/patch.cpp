@@ -121,6 +121,14 @@ namespace subst
 
 					const capstone capstone(bytes_to_disassemble, x86_32bit_mode, cmd.location);
 
+					// another buffer overflow issue I suppose
+					if (cmd.count > capstone.instruction_count)
+					{
+						std::cout << "error in a nopi command!\n"
+							<< "tried to nop out more instructions (" << std::dec << cmd.count << ") than capstone was able to disassemble\n";
+						exit(1);
+					}
+
 					if (capstone.instruction_count > 0)
 					{
 						// Patch out whatever the first instruction is at the given location
