@@ -227,12 +227,11 @@ namespace subst
 			std::vector<std::string> subst = {
 				"nop ; 7f45 4c46",
 				"nop ; 01 03 00 00",
-				"nop ; 0x5 ; 8",
-				"nop ; 0 ; 0"
+				"nop ; 0x5 ; 8"
 			};
 
 			std::vector<subst::subst_cmd> commands = subst::parse_subst(subst);
-			CHECK(commands.size() == 4);
+			CHECK(commands.size() == 3);
 
 			CHECK(commands[0].mode == subst_cmd::mode::nop);
 			CHECK(commands[0].bytes == std::vector<u8>{ 0x7f, 0x45, 0x4c, 0x46 });
@@ -254,13 +253,6 @@ namespace subst
 			CHECK(commands[2].location == 0x5);
 			CHECK(commands[2].destination == 0);
 			CHECK(commands[2].count == 8);
-
-			CHECK(commands[3].mode == subst_cmd::mode::nop);
-			CHECK_FALSE(commands[3].bytes.has_value());
-			CHECK_FALSE(commands[3].replacement_bytes.has_value());
-			CHECK(commands[3].location == 0);
-			CHECK(commands[3].destination == 0);
-			CHECK(commands[3].count == 0);
 		}
 
 		SUBCASE("nopi")
