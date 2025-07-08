@@ -108,17 +108,17 @@ namespace subst
 		{
 			const std::string original_line = line;
 
-			// remove all whitespace
-			std::erase(line, ' ');
-
-			// remove all tab indentation
-			std::erase(line, '\t');
-
 			// remove comments by finding the first '#' character in the line and
 			// removing everything after that
 			const auto first_comment_symbol = std::find(line.begin(), line.end(), '#');
 			if (first_comment_symbol != line.end())
 				line.erase(first_comment_symbol, line.end());
+
+			// remove all whitespace
+			std::erase(line, ' ');
+
+			// remove all tab indentation
+			std::erase(line, '\t');
 
 			// ignore empty lines
 			if (line.empty())
