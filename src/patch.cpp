@@ -275,7 +275,9 @@ namespace subst
 						std::cout << "creating a short jump 0x" << std::hex << cmd.location  << " -> 0x" << cmd.destination << std::dec << " (" << std::dec << distance << " bytes)\n";
 
 						// check if we are within the bounds of the program
-						if (cmd.location + 1 >= bytes.size())
+						// we need to check both with +1 and without in case cmd.location has underflowed
+						// to an incredibly large vvalue
+						if (cmd.location + 1 >= bytes.size() || cmd.location >= bytes.size())
 						{
 							std::cout << "error: jump location is outside the bounds of the binary\n" ;
 							exit(1);
@@ -290,7 +292,8 @@ namespace subst
 						std::cout << "creating a near jump 0x" << std::hex << cmd.location  << " -> 0x" << cmd.destination << std::dec << " (" << std::dec << distance << " bytes)\n";
 
 						// check if we are within the bounds of the program
-						if (cmd.location + 4 >= bytes.size())
+						// the reason for two checks is explained in a comment above
+						if (cmd.location + 4 >= bytes.size() || cmd.location >= bytes.size())
 						{
 							std::cout << "error: jump location is outside the bounds of the binary\n" ;
 							exit(1);
