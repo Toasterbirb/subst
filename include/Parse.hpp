@@ -35,6 +35,7 @@ namespace subst
 		u64 count{};
 	};
 
+	std::vector<std::string> tokenize_string(const std::string& line, const char separator);
 	std::vector<std::string> read_file(const std::string& file_path);
 	std::vector<subst_cmd> parse_subst(const std::vector<std::string>& subst_lines);
 	subst_cmd parse_subst_tokens(const std::vector<std::string>& tokens, const std::string& original_line = "<nothing>");

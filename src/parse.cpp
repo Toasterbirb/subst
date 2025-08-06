@@ -13,8 +13,6 @@ namespace subst
 	// Private functions declarations //
 	////////////////////////////////////
 
-	std::vector<std::string> tokenize_string(const std::string& line, const char separator);
-
 	__attribute__((warn_unused_result))
 	i32 try_str_to_num(const std::string& str, const i32 base);
 

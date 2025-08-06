@@ -17,6 +17,8 @@
 
 static constexpr char subst_file_extension[] = "sbst";
 
+__AFL_FUZZ_INIT();
+
 int main(int argc, char** argv)
 {
 	enum class mode { search, patch, test, help };
@@ -133,9 +135,32 @@ int main(int argc, char** argv)
 			if (subst_file_path.empty())
 				subst_file_path = binary_file_path + "." + subst_file_extension;
 
-			const std::vector<std::string> subst_file_lines = subst::read_file(subst_file_path);
-			const std::vector<subst::subst_cmd> subst_commands = subst::parse_subst(subst_file_lines);
-			subst::patch_bytes(binary_data, subst_commands, disas_32bit_mode);
+			// const std::vector<std::string> subst_file_lines = subst::read_file(subst_file_path);
+			// const std::vector<subst::subst_cmd> subst_commands = subst::parse_subst(subst_file_lines);
+			// subst::patch_bytes(binary_data, subst_commands, disas_32bit_mode);
+
+			// when building for fuzzing purposes, instead of reading from
+			// a file, read from shared memory and parse that into lines
+#ifndef __AFL_HAVE_MANUAL_CONTROL
+			__AFL_INIT();
+#endif
+
+			unsigned char *buf = __AFL_FUZZ_TESTCASE_BUF;
+
+			while (__AFL_LOOP(50000))
+			{
+				const volatile int len = __AFL_FUZZ_TESTCASE_LEN;
+				if (len < 2)
+					continue;
+
+				buf[len - 1] = 0;
+
+				std::string data_str = reinterpret_cast<char*>(buf);
+				if (data_str.empty())
+					continue;
+
+				const std::vector<std::string> subst_file_lines = subst::tokenize_string(data_str, '\n');
+			}
 
 			// Write the patched binary data into a new file
 			std::ofstream patched_file(patched_file_path, std::ios::app);
